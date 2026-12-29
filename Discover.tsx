@@ -52,6 +52,13 @@ interface DiscoverControlsProps {
   /** The keyword, studio or collection the list is narrowed to. */
   pivot?: DiscoverPivot | null;
   onClearPivot?: () => void;
+  /**
+   * False leaves the search box out, for an app that has its own. The
+   * app still passes `query`, so the lists step aside during a search.
+   */
+  search?: boolean;
+  /** The words beside the hide-owned checkbox, where "I" is not the viewer. */
+  ownedLabel?: string;
 }
 
 const RATINGS = [6, 7, 8];
@@ -88,7 +95,7 @@ const select = (active: boolean) => ({
 
 export function DiscoverControls(props: DiscoverControlsProps) {
   const { noun, query, onQuery, busy, category, onCategory, filters, filterCount, onFilter, onClearFilters, genres, providers, region } = props;
-  const { more, home, onHome, pivot, onClearPivot } = props;
+  const { more, home, onHome, pivot, onClearPivot, search = true, ownedLabel = "Hide what I have" } = props;
   const [text, setText] = useState(query);
   const [genresOpen, setGenresOpen] = useState(false);
   const sent = useRef(query);
@@ -135,7 +142,7 @@ export function DiscoverControls(props: DiscoverControlsProps) {
 
   return (
     <div style={{ marginBottom: 20 }}>
-      <div style={{ position: "relative", maxWidth: 560, marginBottom: 16 }}>
+      {search && <div style={{ position: "relative", maxWidth: 560, marginBottom: 16 }}>
         <Search
           size={16}
           aria-hidden
@@ -176,7 +183,7 @@ export function DiscoverControls(props: DiscoverControlsProps) {
             </button>
           )
         )}
-      </div>
+      </div>}
 
       {!searching && pivot && (
         <div style={{ marginBottom: 12 }}>
@@ -275,7 +282,7 @@ export function DiscoverControls(props: DiscoverControlsProps) {
                 </select>
                 <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--color-text-secondary)", cursor: "pointer" }}>
                   <input type="checkbox" checked={filters.hideOwned} onChange={(e) => onFilter("hideOwned", e.target.checked)} />
-                  Hide what I have
+                  {ownedLabel}
                 </label>
               </>
             )}
